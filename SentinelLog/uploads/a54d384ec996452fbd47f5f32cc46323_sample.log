@@ -1,0 +1,34 @@
+# sample_logs/sample.log
+2026-05-25 08:23:15 sshd[1234]: Failed password for invalid user admin from 192.168.1.100 port 54321 ssh2
+2026-05-25 08:23:18 sshd[1235]: Failed password for root from 192.168.1.100 port 54322 ssh2
+2026-05-25 08:23:22 sshd[1236]: Failed password for user test from 192.168.1.100 port 54323 ssh2
+2026-05-25 08:23:25 sshd[1237]: Failed password for invalid user admin from 192.168.1.100 port 54324 ssh2
+2026-05-25 08:23:29 sshd[1238]: Failed password for root from 192.168.1.100 port 54325 ssh2
+2026-05-25 08:23:33 sshd[1239]: Failed password for invalid user admin from 192.168.1.100 port 54326 ssh2
+2026-05-25 08:23:37 sshd[1240]: Failed password for root from 192.168.1.100 port 54327 ssh2
+2026-05-25 08:23:40 sshd[1241]: Failed password for user guest from 192.168.1.100 port 54328 ssh2
+2026-05-25 08:24:01 sshd[1245]: Failed password for invalid user admin from 10.0.0.2 port 49872 ssh2
+2026-05-25 08:24:05 sshd[1246]: Failed password for root from 10.0.0.2 port 49873 ssh2
+2026-05-25 08:24:09 sshd[1247]: Failed password for root from 10.0.0.2 port 49874 ssh2
+2026-05-25 08:24:13 sshd[1248]: Failed password for root from 10.0.0.2 port 49875 ssh2
+2026-05-25 08:24:17 sshd[1249]: Failed password for root from 10.0.0.2 port 49876 ssh2
+2026-05-25 08:24:21 sshd[1250]: Failed password for root from 10.0.0.2 port 49877 ssh2
+2026-05-25 08:24:25 sshd[1251]: Failed password for root from 10.0.0.2 port 49878 ssh2
+2026-05-25 08:24:29 sshd[1252]: Failed password for root from 10.0.0.2 port 49879 ssh2
+2026-05-25 08:24:33 sshd[1253]: Failed password for root from 10.0.0.2 port 49880 ssh2
+2026-05-25 08:24:37 sshd[1254]: Failed password for root from 10.0.0.2 port 49881 ssh2
+2026-05-25 08:24:41 sshd[1255]: Failed password for root from 10.0.0.2 port 49882 ssh2
+2026-05-25 08:24:45 sshd[1256]: Failed password for root from 10.0.0.2 port 49883 ssh2
+2026-05-25 08:24:49 sshd[1257]: Failed password for root from 10.0.0.2 port 49884 ssh2
+2026-05-25 08:25:00 sshd[1260]: Failed password for invalid user admin from 10.0.0.2 port 49885 ssh2
+2026-05-25 08:25:05 sshd[1261]: Failed password for user oracle from 10.0.0.2 port 49886 ssh2
+2026-05-25 08:25:10 sshd[1262]: Failed password for user guest from 10.0.0.2 port 49887 ssh2
+2026-05-25 08:30:22 sshd[1300]: Failed password for invalid user test from 203.0.113.5 port 11223 ssh2
+2026-05-25 08:30:25 sshd[1301]: Failed password for user guest from 203.0.113.5 port 11224 ssh2
+2026-05-25 08:30:28 sshd[1302]: Failed password for root from 203.0.113.5 port 11225 ssh2
+2026-05-25 08:35:10 sshd[1350]: Accepted password for john from 192.168.1.50 port 60001 ssh2
+2026-05-25 08:40:00 sshd[1400]: Failed password for invalid user support from 185.130.5.76 port 33445 ssh2
+2026-05-25 08:40:02 sshd[1401]: Failed password for invalid user admin from 185.130.5.76 port 33446 ssh2
+2026-05-25 08:40:05 sshd[1402]: Failed password for root from 185.130.5.76 port 33447 ssh2
+2026-05-25 08:40:08 sshd[1403]: Failed password for root from 185.130.5.76 port 33448 ssh2
+2026-05-25 08:40:10 sshd[1404]: Failed password for root from 185.130.5.76 port 33449 ssh2
