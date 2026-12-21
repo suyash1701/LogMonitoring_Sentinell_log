@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentinelLog — Threat Monitoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar">
+    <div class="brand">SentinelLog</div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="overview"> Overview
+      </button>
+      <button class="nav-item" data-view="logs"> Log Viewer
+      </button>
+      <button class="nav-item" data-view="alerts"> Alerts
+      </button>
+      <button class="nav-item" data-view="attackers"> Attackers
+      </button>
+      <button class="nav-item" data-view="map"> World Map
+      </button>
+      <button class="nav-item" data-view="lists"> Blacklist / Whitelist
+      </button>
+      <button class="nav-item" data-view="reports"> Reports
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="ti-status">
+        <span class="dot dot-off"></span>
+        Threat Intel: <b>Disabled</b>
+      </div>
+      
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="view-title">Overview</h1>
+        <div class="upload-select">
+          <select id="upload-picker"><option value="">No uploads yet</option></select>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <label class="upload-btn">
+          <input type="file" id="file-input" accept=".txt,.log,.csv">
+          <span>Upload log</span>
+        </label>
+        <div class="live-indicator" id="live-indicator">
+          <span class="pulse-dot"></span> LIVE
+        </div>
+      </div>
+    </header>
+
+    <!-- Signature element: scrolling live alert ticker -->
+    <div class="ticker" id="alert-ticker">
+      <div class="ticker-track" id="ticker-track">
+        <span class="ticker-item ticker-empty">No alerts yet — upload a log file to begin analysis.</span>
+      </div>
+    </div>
+
+    <!-- ============ VIEW: OVERVIEW ============ -->
+    <section class="view" id="view-overview">
+      <div class="cards-grid" id="summary-cards"></div>
+
+      <div class="panels-grid">
+        <div class="panel">
+          <div class="panel-head"><h3>Top Attacker IPs</h3></div>
+          <canvas id="chart-top-ips"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Risk Distribution</h3></div>
+          <canvas id="chart-risk"></canvas>
+        </div>
+        <div class="panel span-2">
+          <div class="panel-head"><h3>Hourly Attack Volume</h3></div>
+          <canvas id="chart-hourly"></canvas>
+        </div>
+        <div class="panel span-2">
+          <div class="panel-head"><h3>Attack Timeline Heatmap (Day × Hour)</h3></div>
+          <div id="heatmap-container"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Top Targeted Usernames</h3></div>
+          <canvas id="chart-users"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Daily Attack Trend</h3></div>
+          <canvas id="chart-daily"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: LOG VIEWER ============ -->
+    <section class="view hidden" id="view-logs">
+      <div class="panel">
+        <div class="panel-head toolbar">
+          <input type="text" id="log-search" placeholder="Search IP, username, or raw text…">
+          <select id="log-type-filter">
+            <option value="">All event types</option>
+            <option value="login_failed">Failed logins</option>
+            <option value="login_success">Successful logins</option>
+            <option value="http_request">HTTP requests</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table id="logs-table">
+            <thead><tr><th>Time</th><th>Type</th><th>IP</th><th>User</th><th>Raw Line</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="logs-pagination"></div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: ALERTS ============ -->
+    <section class="view hidden" id="view-alerts">
+      <div class="panel">
+        <div class="panel-head toolbar">
+          <div class="sev-filters" id="sev-filters">
+            <button class="sev-chip active" data-sev="">All</button>
+            <button class="sev-chip" data-sev="critical">Critical</button>
+            <button class="sev-chip" data-sev="high">High</button>
+            <button class="sev-chip" data-sev="medium">Medium</button>
+            <button class="sev-chip" data-sev="low">Low</button>
+          </div>
+        </div>
+        <div id="alerts-list" class="alerts-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: ATTACKERS ============ -->
+    <section class="view hidden" id="view-attackers">
+      <div class="panel">
+        <div class="table-wrap">
+          <table id="attackers-table">
+            <thead><tr>
+              <th>IP</th><th>Country</th><th>Attempts</th><th>Failed</th><th>Usernames</th>
+              <th>First Seen</th><th>Last Seen</th><th>Score</th><th>Classification</th><th>Tags</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: MAP ============ -->
+    <section class="view hidden" id="view-map">
+      <div class="panel">
+        <div id="world-map"></div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: LISTS ============ -->
+    <section class="view hidden" id="view-lists">
+      <div class="panels-grid">
+        <div class="panel">
+          <div class="panel-head"><h3>Blacklist</h3></div>
+          <form class="list-form" data-list="blacklist">
+            <input type="text" placeholder="IP address" name="ip" required>
+            <input type="text" placeholder="Reason (optional)" name="reason">
+            <button type="submit">Add</button>
+          </form>
+          <div class="table-wrap"><table><tbody id="blacklist-body"></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Whitelist</h3></div>
+          <form class="list-form" data-list="whitelist">
+            <input type="text" placeholder="IP address" name="ip" required>
+            <input type="text" placeholder="Reason (optional)" name="reason">
+            <button type="submit">Add</button>
+          </form>
+          <div class="table-wrap"><table><tbody id="whitelist-body"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: REPORTS ============ -->
+    <section class="view hidden" id="view-reports">
+      <div class="panel report-panel">
+        <div class="panel-head"><h3>Generate Reports</h3></div>
+        <p class="muted">Export a full incident report or the raw parsed events for the selected upload.</p>
+        <div class="report-actions">
+          <button id="btn-pdf" class="btn-primary">Download PDF Report</button>
+          <button id="btn-csv" class="btn-secondary">Download CSV Export</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
